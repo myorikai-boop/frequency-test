@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>מבחן התדר | Frequency Test</title>
+<meta name="description" content="מבחן חינם של 3 דקות - באיזה תדר אתה נמצא? ארכיטיפ תדרי, מפת אנרגיה ותוכנית 7 ימים להעלאת התדר.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌊</text></svg>">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=7">
+<script src="config.js"></script>
+</head>
+<body>
+<div class="aurora a1"></div><div class="aurora a2"></div><div class="aurora a3"></div>
+<div id="particles"></div>
+<div class="lang-switch" id="langSwitch">
+  <button id="langHE" onclick="setLang('he')">עברית</button>
+  <button id="langEN" onclick="setLang('en')">EN</button>
+</div>
+<canvas id="confetti"></canvas>
+<main id="app">
+
+  <!-- מסך פתיחה -->
+  <section class="screen" id="screen-intro">
+    <div class="badge" data-i="intro.badge">מבחן חינמי · 3 דקות</div>
+    <h1 data-i="intro.h1">באיזה תדר אתה נמצא <span class="gold">כרגע</span>?</h1>
+    <p class="sub" data-i="intro.sub">12 שאלות שממפות את האנרגיה שלך עכשיו. בסוף: התדר האישי שלך, הארכיטיפ התדרי שלך, מפת האנרגיה ותוכנית 7 ימים להעלאה שלו - הכל חינם.</p>
+    <div class="waves">
+      <svg viewBox="0 0 200 60" width="220" height="66"><path d="M0 30 Q25 5 50 30 T100 30 T150 30 T200 30" fill="none" stroke="#f4c542" stroke-width="2.5" opacity=".95"><animate attributeName="d" dur="3s" repeatCount="indefinite" values="M0 30 Q25 5 50 30 T100 30 T150 30 T200 30; M0 30 Q25 55 50 30 T100 30 T150 30 T200 30; M0 30 Q25 5 50 30 T100 30 T150 30 T200 30"/></path><path d="M0 30 Q25 15 50 30 T100 30 T150 30 T200 30" fill="none" stroke="#8b7bd8" stroke-width="2" opacity=".7"><animate attributeName="d" dur="3.6s" repeatCount="indefinite" values="M0 30 Q25 15 50 30 T100 30 T150 30 T200 30; M0 30 Q25 45 50 30 T100 30 T150 30 T200 30; M0 30 Q25 15 50 30 T100 30 T150 30 T200 30"/></path></svg>
+    </div>
+    <div class="gender-pick" id="genderPick">
+      <span data-i="intro.genderQ">אני...</span>
+      <div class="gender-btns">
+        <button id="genderM" data-i="intro.genderM" onclick="setGender('m')">בן</button>
+        <button id="genderF" data-i="intro.genderF" onclick="setGender('f')">בת</button>
+      </div>
+    </div>
+    <button class="btn-primary" onclick="startQuiz()" data-i="intro.cta">להתחיל את המבחן</button>
+    <p class="tiny" data-i="intro.tiny">בלי תשלום. בלי הפתעות בסוף. הכל נשאר שלך.</p>
+  </section>
+
+  <!-- מסך שאלות -->
+  <section class="screen hidden" id="screen-quiz">
+    <div class="progress-wrap">
+      <div class="progress-label"><span id="qNum">1</span> / 12</div>
+      <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    </div>
+    <h2 id="qText"></h2>
+    <div id="qOptions" class="options"></div>
+  </section>
+
+  <!-- מסך ביניים -->
+  <section class="screen hidden" id="screen-interlude">
+    <h2 data-i="interlude.h">איך זה עובד?</h2>
+    <div class="inter-card">
+      <p data-i="interlude.p1">הכל רוטט - מהמחשבה שלך, דרך הגוף, ועד הרגש. <b>תדר נמוך</b> מרגיש כמו כבדות: פחד, עייפות, לחץ. <b>תדר גבוה</b> מרגיש כמו קלות: בהירות, שקט, זרימה.</p>
+      <p data-i="interlude.p2">התדר שלך לא קבוע - הוא זז כל הזמן לפי איך שאתה ישן, אוכל, נושם וחושב. עוד כמה שאלות ונדע בדיוק איפה אתה נמצא.</p>
+      <div class="scale-mini"><span class="low" data-i="interlude.low">כבדות · 150Hz</span><span class="high" data-i="interlude.high">קלות · 620Hz</span></div>
+    </div>
+    <button class="btn-primary" onclick="afterInterlude()" data-i="interlude.cta">להמשיך</button>
+  </section>
+
+  <!-- שאלות תובנה (רב-בחירה) -->
+  <section class="screen hidden" id="screen-insight">
+    <div class="progress-wrap">
+      <div class="progress-label" data-i="insight.label">עוד צעד אחד אישי</div>
+    </div>
+    <h2 id="insightText"></h2>
+    <p class="insight-hint" id="insightHint"></p>
+    <div id="insightOptions" class="options"></div>
+    <button class="btn-primary" id="insightNext" onclick="insightNext()"></button>
+  </section>
+
+  <!-- מסך הרשמה -->
+  <section class="screen hidden" id="screen-register">
+    <h2 data-i="reg.h">כמעט שם.<br>איפה לשלוח את התוצאה?</h2>
+    <p class="sub" data-i="reg.sub">ההרשמה חינמית - שם ומייל בלבד. מיד אחרי זה נפתח לך: התדר האישי, הארכיטיפ שלך, מפת האנרגיה ותוכנית 7 הימים - ועותק יישלח למייל לשמירה.</p>
+    <div class="form">
+      <input type="text" id="regName" autocomplete="given-name" placeholder="השם שלך" data-i-ph="reg.name">
+      <input type="email" id="regEmail" autocomplete="email" placeholder="האימייל שלך" data-i-ph="reg.email">
+      <input type="text" id="website" class="hp" tabindex="-1" autocomplete="off" placeholder="">
+      <div class="err" id="regErr"></div>
+      <button class="btn-primary" id="regBtn" onclick="submitRegister()" data-i="reg.cta">לחשוף את התדר שלי</button>
+    </div>
+    <p class="tiny" data-i="reg.privacy">הפרטים נשמרים אצלנו בלבד. בלי ספאם. אפשר להסיר בכל רגע.</p>
+  </section>
+
+  <!-- מסך תוצאות -->
+  <section class="screen hidden" id="screen-result">
+    <p class="res-head" data-i="res.head">התדר שלך עכשיו</p>
+    <div class="hz-stage"><div class="ring r1"></div><div class="ring r2"></div><div class="ring r3"></div>
+      <div class="hz-wrap"><span class="hz" id="hzNum">0</span><span class="hz-unit">Hz</span></div>
+    </div>
+    <div class="band-name" id="bandName"></div>
+    <div class="scale">
+      <div class="scale-bar" id="scaleBar"><div class="scale-marker" id="scaleMarker">▲</div></div>
+      <div class="scale-labels"><span data-i="res.low">כבדות</span><span data-i="res.high">קלות</span></div>
+    </div>
+
+    <div class="card arch" id="archCard">
+      <div class="arch-emoji" id="archEmoji"></div>
+      <div>
+        <h3 id="archTitle"></h3>
+        <p id="archText"></p>
+      </div>
+    </div>
+
+    <div class="card" id="bandCard"><h3 data-i="res.whatH">מה זה אומר עלייך</h3><p id="bandText"></p></div>
+    <div class="card music" id="musicCard"></div>
+
+    <h3 class="section-title" data-i="res.dimsH">מפת האנרגיה שלך</h3>
+    <div class="radar-wrap"><canvas id="radar" width="300" height="300"></canvas></div>
+    <div id="dimBars"></div>
+
+    <div class="card insight-line" id="insightCard"></div>
+    <div class="card focus" id="focusCard"></div>
+
+    <h3 class="section-title" data-i="res.planH">תוכנית 7 ימים להעלאת התדר</h3>
+    <p class="sub small" data-i="res.planSub">בנויה לפי נקודת המוקד שלך. מסמנים יום אחרי יום - ההתקדמות נשמרת במכשיר שלך.</p>
+    <div class="plan-progress"><div class="plan-progress-bar"><div class="plan-progress-fill" id="planFill"></div></div><span id="planCount">0/7</span></div>
+    <div class="plan" id="planGrid"></div>
+
+    <div class="premium" id="premiumBlock">
+      <h3 id="premTitle"></h3>
+      <p id="premText"></p>
+      <div class="prem-list" id="premList"></div>
+      <p class="prem-price" id="premPrice"></p>
+      <button class="btn-primary prem-btn" id="premBtn"></button>
+      <p class="tiny" id="premNote"></p>
+      <p class="sent-note hidden" id="premDone"></p>
+    </div>
+
+    <div class="wa-explain" id="waExplainBlock">
+      <h3 id="waExplainTitle"></h3>
+      <p id="waExplainText"></p>
+      <a class="btn-primary wa-btn" id="waExplainBtn" target="_blank" rel="noopener"></a>
+      <p class="tiny" id="waExplainNote"></p>
+    </div>
+
+    <h3 class="section-title" data-i="res.tipsH">טיפים להעלאת התדר</h3>
+    <div class="tips" id="tipsGrid"></div>
+
+    <div class="community" id="communityBlock">
+      <h3 id="communityTitle"></h3>
+      <p id="communityText"></p>
+      <a class="btn-primary btn-wa" id="communityJoin" target="_blank" rel="noopener"></a>
+      <p class="tiny" id="communityNote"></p>
+    </div>
+
+    <button class="btn-ghost" id="shareBtn" onclick="shareResult()" data-i="res.share">לשתף את התדר שלי</button>
+    <p class="sent-note" id="sentNote"></p>
+    <p class="tiny disclaimer" data-i="res.disclaimer">מבחן התדר הוא כלי להתבוננות עצמית, לא אבחון רפואי או פסיכולוגי.</p>
+  </section>
+
+</main>
+<script src="app.js?v=7"></script>
+</body>
+</html>
