@@ -481,7 +481,7 @@ function renderResult(mailed) {
   // כותרת ארכיטיפ
   const archArr = result.arch[lang === "he" ? "he" : "en"];
   $("archTitle").textContent = L.archH;
-  $("archTitle").innerHTML = '<span style="color:#f2f0fa;">' + archArr[0] + '</span> <span style="font-size:13px;color:#8ee3f7;">· ' + L.archH + '</span>';
+  $("archTitle").innerHTML = '<span style="color:#f2f0fa;">' + G(archArr[0]) + '</span> <span style="font-size:13px;color:#8ee3f7;">· ' + L.archH + '</span>';
   $("archText").textContent = G(archArr[1]);
   // טקסט פס
   $("bandText").textContent = user.name + ", " + G(result.band[lang === "he" ? "he_text" : "en_text"]);
